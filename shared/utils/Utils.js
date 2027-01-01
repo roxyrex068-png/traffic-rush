@@ -81,21 +81,24 @@ export class Utils {
     }
 
     static createButton(scene, x, y, text, callback, config = {}) {
+        const bgColor = config.backgroundColor || '#4CAF50';
         const button = scene.add.text(x, y, text, {
             fontSize: '20px',
             fill: '#ffffff',
-            backgroundColor: '#4CAF50',
-            padding: 10,
-            borderRadius: 5,
-            ...config
+            padding: { left: 10, right: 10, top: 5, bottom: 5 }
         });
+        
+        button.setBackgroundColor(bgColor);
+        button.setStroke(config.stroke, config.strokeThickness || 0);
         
         button.setInteractive();
         button.on('pointerover', () => {
-            button.setStyle({ backgroundColor: '#45a049' });
+            button.setBackgroundColor(config.hoverColor || '#45a049');
+            if (config.stroke) button.setStroke(config.stroke, config.strokeThickness);
         });
         button.on('pointerout', () => {
-            button.setStyle({ backgroundColor: config.backgroundColor || '#4CAF50' });
+            button.setBackgroundColor(bgColor);
+            button.setStroke(config.stroke, config.strokeThickness);
         });
         button.on('pointerdown', callback);
         
