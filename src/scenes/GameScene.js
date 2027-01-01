@@ -180,9 +180,12 @@ export class GameScene extends Phaser.Scene {
         this.soundManager.playHitSound();
         const highScore = this.registry.get('highScore') || 0;
         if (this.score > highScore) this.registry.set('highScore', this.score);
-        this.time.delayedEvent(400, () => {
-            this.soundManager.playGameOverSound();
-            this.scene.start('GameOverScene', { score: this.score });
+        this.time.addEvent({
+            delay: 400,
+            callback: () => {
+                this.soundManager.playGameOverSound();
+                this.scene.start('GameOverScene', { score: this.score });
+            }
         });
     }
 }
