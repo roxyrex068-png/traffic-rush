@@ -26,7 +26,8 @@ export class MenuScene extends Phaser.Scene {
         }, { backgroundColor: NEON_COLORS.NEON_PURPLE, fontSize: '24px', fill: '#ffffff' });
         settingsBtn.setOrigin(0.5);
 
-        const highScore = this.registry.get('highScore') || 0;
+        const highScore = Utils.getHighScore('traffic-rush');
+        this.registry.set('highScore', highScore);
         this.add.text(this.cameras.main.centerX, 420, `Best: ${Utils.formatScore(highScore)}`, {
             fontSize: '24px', fill: NEON_COLORS.NEON_YELLOW, fontFamily: 'Arial Black, sans-serif'
         }).setOrigin(0.5);

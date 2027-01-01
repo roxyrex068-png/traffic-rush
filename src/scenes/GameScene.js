@@ -69,6 +69,9 @@ export class GameScene extends Phaser.Scene {
         this.input.keyboard.on('keydown-A', this.tryMove.bind(this, -1, 0));
         this.input.keyboard.on('keydown-D', this.tryMove.bind(this, 1, 0));
 
+        // Virtual D-pad for mobile
+        this.createVirtualDPad();
+
         // Game loop
         this.time.addEvent({ delay: 16, loop: true, callback: this.updateGame, callbackScope: this });
     }
@@ -186,6 +189,46 @@ export class GameScene extends Phaser.Scene {
                 this.soundManager.playGameOverSound();
                 this.scene.start('GameOverScene', { score: this.score });
             }
+        });
+    }
+
+    createVirtualDPad() {
+        const btnSize = 60;
+        const spacing = 10;
+        const startX = 20;
+        const startY = this.cameras.main.height - btnSize * 2 - spacing * 2 - 20;
+
+        const btnConfig = { fontSize: '24px', fill: '#000000', backgroundColor: 0x444444 };
+
+        // Up button
+        this.btnUp = this.add.text(startX + btnSize + spacing, startY, '▲', btnConfig)
+            .setOrigin(0.5).setPadding(btnSize / 2 - 8).setInteractive();
+        this.btnUp.setBackgroundColor(0x333333);
+        this.btnUp.on('pointerdown', () => this.tryMove(0, -1), this);
+
+        // Down button
+        this.btnDown = this.add.text(startX + btnSize + spacing, startY + btnSize + spacing, '▼', btnConfig)
+            .setOrigin(0.5).setPadding(btnSize / 2 - 8).setInteractive();
+        this.btnDown.setBackgroundColor(0x333333);
+        this.btnDown.on('pointerdown', () => this.tryMove(0, 1), this);
+
+        // Left button
+        this.btnLeft = this.add.text(startX, startY + btnSize + spacing, '◄', btnConfig)
+            .setOrigin(0.5).setPadding(btnSize / 2 - 8).setInteractive();
+        this.btnLeft.setBackgroundColor(0x333333);
+        this.btnLeft.on('pointerdown', () => this.tryMove(-1, 0), this);
+
+        // Right button
+        this.btnRight = this.add.text(startX + btnSize * 2 + spacing * 2, startY + btnSize + spacing, '►', btnConfig)
+            .setOrigin(0.5).setPadding(btnSize / 2 - 8).setInteractive();
+        this.btnRight.setBackgroundColor(0x333333);
+        this.btnRight.on('pointerdown', () => this.tryMove(1, 0), this);
+
+        // Visual feedback
+        [this.btnUp, this.btnDown, this.btnLeft, this.btnRight].forEach(btn => {
+            btn.on('pointerover', () => btn.setBackgroundColor(0x555555));
+            btn.on('pointerout', () => btn.setBackgroundColor(0x333333));
+            btn.setScrollFactor(0);
         });
     }
 }
