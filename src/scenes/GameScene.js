@@ -24,6 +24,7 @@ export class GameScene extends Phaser.Scene {
         this.moveCooldown = 0;
         this.gameOver = false;
         this.lastRowReached = GRID_H - 1;
+        this.paused = false;
     }
 
     create() {
@@ -71,6 +72,12 @@ export class GameScene extends Phaser.Scene {
 
         // Virtual D-pad for mobile
         this.createVirtualDPad();
+
+        // Pause menu (ESC)
+        this.input.keyboard.on('keydown-ESC', this.togglePause, this);
+
+        // Ready/Go countdown
+        this.showReadyCountdown();
 
         // Game loop
         this.time.addEvent({ delay: 16, loop: true, callback: this.updateGame, callbackScope: this });
@@ -156,6 +163,7 @@ export class GameScene extends Phaser.Scene {
     }
 
     updateGame() {
+        if (this.gameOver || this.paused) return;
         if (this.moveCooldown > 0) this.moveCooldown -= 16;
 
         // Update player position
@@ -181,6 +189,7 @@ export class GameScene extends Phaser.Scene {
     die() {
         this.gameOver = true;
         this.cameras.main.shake(300, 0.03);
+        this.createParticles(this.player.x, this.player.y);
         this.soundManager.playHitSound();
         const highScore = this.registry.get('highScore') || 0;
         if (this.score > highScore) this.registry.set('highScore', this.score);
@@ -191,6 +200,69 @@ export class GameScene extends Phaser.Scene {
                 this.scene.start('GameOverScene', { score: this.score });
             }
         });
+    }
+
+    togglePause() {
+        if (this.gameOver) return;
+        this.paused = !this.paused;
+
+        if (this.paused) {
+            this.pauseText = this.add.text(
+                this.cameras.main.centerX,
+                this.cameras.main.centerY,
+                'PAUSED\nPress ESC to resume',
+                { fontSize: '28px', fill: NEON_COLORS.NEON_YELLOW, fontFamily: 'Arial Black, sans-serif', align: 'center', stroke: '#000000', strokeThickness: 3 }
+            ).setOrigin(0.5).setDepth(101);
+            this.pauseOverlay = this.add.rectangle(0, 0, this.cameras.main.width, this.cameras.main.height, 0x000000, 0.5).setOrigin(0).setDepth(100);
+        } else {
+            if (this.pauseText) this.pauseText.destroy();
+            if (this.pauseOverlay) this.pauseOverlay.destroy();
+        }
+    }
+
+    showReadyCountdown() {
+        this.paused = true;
+        let count = 3;
+        this.countdownText = this.add.text(
+            this.cameras.main.centerX,
+            this.cameras.main.centerY,
+            '3',
+            { fontSize: '72px', fill: NEON_COLORS.NEON_GREEN, fontFamily: 'Arial Black, sans-serif', stroke: '#000000', strokeThickness: 4 }
+        ).setOrigin(0.5).setDepth(101);
+
+        this.time.addEvent({
+            delay: 1000,
+            repeat: 2,
+            callback: () => {
+                count--;
+                if (count > 0) {
+                    this.countdownText.setText(count.toString());
+                    this.cameras.main.shake(100, 0.01);
+                } else {
+                    this.countdownText.setText('GO!');
+                    this.countdownText.setFill(NEON_COLORS.NEON_CYAN);
+                    this.cameras.main.shake(200, 0.02);
+                    this.time.addEvent({ delay: 500, callback: () => {
+                        this.paused = false;
+                        this.countdownText.destroy();
+                    }});
+                }
+            }
+        });
+    }
+
+    createParticles(x, y) {
+        const particles = this.add.particles(x, y, {
+            lifespan: 400,
+            quantity: 15,
+            color: NEON_COLORS.NEON_GREEN,
+            alpha: { start: 1, end: 0 },
+            scale: { start: 0.5, end: 0 },
+            speed: { min: 40, max: 180 },
+            angle: { min: 0, max: 360 },
+            blendMode: 'ADD'
+        });
+        this.time.addEvent({ delay: 400, callback: () => particles.destroy() });
     }
 
     createVirtualDPad() {
