@@ -180,6 +180,7 @@ export class GameScene extends Phaser.Scene {
 
     die() {
         this.gameOver = true;
+        this.cameras.main.shake(300, 0.03);
         this.soundManager.playHitSound();
         const highScore = this.registry.get('highScore') || 0;
         if (this.score > highScore) this.registry.set('highScore', this.score);
