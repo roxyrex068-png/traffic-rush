@@ -125,4 +125,38 @@ export class Utils {
             onComplete: () => flash.destroy()
         });
     }
+
+    // localStorage persistence for high scores and settings
+    static getHighScore(gameKey) {
+        try {
+            return parseInt(localStorage.getItem(`${gameKey}_highScore`)) || 0;
+        } catch (e) {
+            return 0;
+        }
+    }
+
+    static setHighScore(gameKey, score) {
+        try {
+            localStorage.setItem(`${gameKey}_highScore`, score.toString());
+        } catch (e) {
+            // Ignore storage errors
+        }
+    }
+
+    static getSetting(gameKey, settingKey, defaultValue) {
+        try {
+            const val = localStorage.getItem(`${gameKey}_${settingKey}`);
+            return val !== null ? JSON.parse(val) : defaultValue;
+        } catch (e) {
+            return defaultValue;
+        }
+    }
+
+    static setSetting(gameKey, settingKey, value) {
+        try {
+            localStorage.setItem(`${gameKey}_${settingKey}`, JSON.stringify(value));
+        } catch (e) {
+            // Ignore storage errors
+        }
+    }
 }
